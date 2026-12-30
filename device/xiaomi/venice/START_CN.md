@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: MIT -->
 # 小米 18 标准版开发入口
 
+[下载与部署](DEPLOY.md) · [Agent 使用说明](../../../AGENTS.md) · [移植维护者 @lcwanderer](https://github.com/lcwanderer)
+
 本分支以 HakiOS 的 `common` 为基础，机型代号为 `venice`。公开的板级配置用于让上游工具识别机型、校验参数和生成表头。它使用单核配置，关闭可选外设和存储写入。这里没有可安装镜像。
 
 ## 从源码运行测试

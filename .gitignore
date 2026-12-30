@@ -7,6 +7,7 @@
 !/.gitattributes
 !/.github/
 !/.gitignore
+!/AGENTS.md
 !/CHANGELOG.md
 !/CONTRIBUTING.md
 !/Documentation/
@@ -411,3 +412,14 @@ usb_klog.txt
 !/userland/userland/rc.jobs.apfs
 !/boot/opencore/Docs/Images/boot-menu.png
 !/graphics/arcturus/assets/banner.jpg
+
+# Local iOS restore inputs and extracted volume trees.
+*.aea
+*.dmg.*
+BuildManifest.plist
+Restore.plist
+DeviceTree.bin
+var.skel
+rootfs/
+cryptex/
+unpacked/

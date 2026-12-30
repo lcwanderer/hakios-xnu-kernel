@@ -3,6 +3,14 @@
 
 [Portable sources](port/README.md) · [Device results](STATUS.md) · [中文版](START_CN.md)
 
+Maintained by [@lcwanderer](https://github.com/lcwanderer). This port targets the Xiaomi 18 standard model (SM8950, Adreno 845). The R1454 engineering build reached SpringBoard, acquired a Wi-Fi lease and mounted an APFS data volume. Run `make check-venice` from the repository root for the [host tests](BUILDING.md).
+
+## System files
+
+Apple system files must be obtained separately. For the integration build, use the [iPhone 16 Pro restore IPSW](https://ipsw.me/download/iPhone17,1/24C69) for iOS 27.3 (24C69, iPhone17,1, D93AP). Use `python3 -B device/xiaomi/venice/check_ios.py ipsw "$IPSW"` to verify the file before extraction. See the [deployment guide](DEPLOY.md) and [agent instructions](../../../AGENTS.md). A stock device also needs the Venice loader, matching kernel, board firmware and provisioned volumes. The first-install tooling is not included.
+
+## Common profile
+
 This package describes the standard Xiaomi 18 for HakiOS common. Its public profile selects one CPU and enables no optional board features. It supplies enough information to validate the board, generate the common headers and discover the product.
 
 The development reference is **R1454 / v520**, which used Wi-Fi driver revision v255. That reference describes a separate integration build. The common profile here carries no vendor firmware, system image, device-specific credentials or guest identifiers. Passing the host checks does not establish hardware support, network connectivity or a bootable image.

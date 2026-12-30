@@ -4,6 +4,14 @@ What changed in HakiOS, for people who use it, build it or port it to a phone. C
 what a reader does with the project, not by commit: `git log` has the detail. There are no release
 tags yet, so the current work is one section.
 
+## Unreleased: Xiaomi 18 discovery profile and portable tests
+
+- The [Venice package](device/xiaomi/venice/README.md) adds a discovery profile and five host suites.
+  Run `make check-venice` to validate them with synthetic inputs. The [device report](device/xiaomi/venice/STATUS.md)
+  covers the separate R1454 integration build. No bootable Venice image is included.
+- The source packager now sets archive timestamps and formats headings on both macOS and Linux.
+  The output cleanup target refuses mixed-use directories.
+
 ## Unreleased: one image for a phone, a phone's own repository, Bluetooth, the kernel's own UFS driver
 
 ### For whoever brings up a phone

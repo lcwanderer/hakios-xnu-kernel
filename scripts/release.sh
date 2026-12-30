@@ -13,8 +13,8 @@
 #   5. build/release/SHA256SUMS, and build/release/NOTES.md: the CHANGELOG's sections that are not released yet
 #   6. --tag: the annotated tag vVERSION here (pushing it is yours to do: git push origin vVERSION)
 #
-# Nothing is uploaded anywhere. What a release holds is what git holds: no device package (the devices branch and
-# the phones' own repositories have those), no image, no build output.
+# Nothing is uploaded anywhere. What a release holds is what git holds: tracked sources only, including the
+# portable Venice profile. No local images or build products are collected.
 set -euo pipefail
 TOP=$(cd "$(dirname "$0")/.." && pwd)
 cd "$TOP"
@@ -43,6 +43,7 @@ echo "== what must not be published (tools/check-publishable.sh)"
 tools/check-publishable.sh || die "something that must not be published is in the repository"
 if [ -n "$check" ]; then
 	echo "== make check"
+	mkdir -p build
 	make check > build/release-check.log 2>&1 || die "make check fails: build/release-check.log"
 fi
 
@@ -55,7 +56,9 @@ commit=$(git rev-parse HEAD)
 listing=$(mktemp -d)
 trap 'rm -rf "$listing"' EXIT
 { git ls-tree -r --name-only HEAD; echo .tracked-files; } | LC_ALL=C sort > "$listing/.tracked-files"
-touch -d "@$(git log -1 --format=%ct)" "$listing/.tracked-files"
+# BSD touch does not parse GNU epoch arguments.
+python3 -c 'import os, sys; t = int(sys.argv[1]); os.utime(sys.argv[2], (t, t))' \
+	"$(git log -1 --format=%ct)" "$listing/.tracked-files"
 # (the commit's time in the tarball, not now: the same commit gives the same file)
 git archive --format=tar --prefix="$name/" --add-file="$listing/.tracked-files" HEAD | gzip -n "-$RELEASE_GZIP_LEVEL" > "$out/$name.tar.gz"
 (cd "$out" && sha256sum "$name.tar.gz" > SHA256SUMS)
@@ -65,7 +68,16 @@ git archive --format=tar --prefix="$name/" --add-file="$listing/.tracked-files" 
 	echo "The sources at commit $commit ($(git log -1 --format=%cs))."
 	echo
 	# the sections of CHANGELOG.md not released yet: from the first "## Unreleased" to the first released one
-	awk '/^## / { inside = ($0 ~ /^## Unreleased/) } inside' CHANGELOG.md | sed -E 's/^## Unreleased: (.)/## \U\1/'
+	LC_ALL=C awk '
+		/^## / { inside = ($0 ~ /^## Unreleased/) }
+		inside {
+			if (sub(/^## Unreleased: /, "")) {
+				print "## " toupper(substr($0, 1, 1)) substr($0, 2)
+			} else {
+				print
+			}
+		}
+	' CHANGELOG.md
 } > "$out/NOTES.md"
 echo "release.sh: $out/$name.tar.gz ($(du -h "$out/$name.tar.gz" | cut -f1)), SHA256SUMS, NOTES.md"
 if [ -n "$tag" ]; then

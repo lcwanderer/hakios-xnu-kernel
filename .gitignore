@@ -20,14 +20,9 @@
 !/arch/
 !/bench
 !/boot/
-!/build.config.arm64
-!/build.config.arm64.llvm
-!/build.config.bench
-!/build.config.common
-!/build.config.darwin27
-!/build.config.loader
-!/build.config.qemu
-!/build.config.release
+!/build.config.*
+/build.config.*private*
+/build.config.*secret*
 !/components/
 !/crypto/
 !/darwin/

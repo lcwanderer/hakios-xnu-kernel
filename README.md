@@ -15,7 +15,13 @@ HakiOS 将 Apple 的 XNU 内核移植到高通平台。这个分支面向小米 
 | 在已配置的测试机上启动 | [检查完整工程与 RAM 启动条件](device/xiaomi/venice/DEPLOY.md#device) |
 | 让 Codex、Antigravity 等 Agent 接手 | [复制任务提示词](AGENTS.md#prompt) |
 
-**首次安装**　当前公开版本提供设备配置、驱动组件和电脑端测试。新手机还需要 Venice 专用启动器、内核、板级固件和预置的 APFS 卷。首次安装工具尚未发布，请勿将 IPSW 或通用构建生成的镜像刷入手机。
+## 原生源码与首次安装
+
+[原生驱动](device/xiaomi/venice/native/) · [UEFI 与 BootShim](device/xiaomi/venice/uefi/) · [PID 1](device/xiaomi/venice/init/) · [构建命令与本地材料](device/xiaomi/venice/bootstrap/README.md)
+
+本次公开了 52 个内核源码入口和电脑端安装材料生成工具。可以从本地 IPSW 开始准备系统卷。有匹配的原厂固件时，可继续生成全新的 APFS 分区镜像和编译输入。
+
+**开发状态**　新增原生源码尚未构建或试装。完整的桌面 EFI、运行时集成和新机分区安装流程尚未打通。请勿将 IPSW、分区镜像或 RAM 测试镜像刷入手机。
 
 ## iOS 镜像
 

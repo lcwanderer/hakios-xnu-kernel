@@ -3,6 +3,8 @@
 
 [返回首页](../../../README.md) · [开发环境](START_CN.md) · [Agent 任务说明](../../../AGENTS.md) · [真机结果](STATUS.zh.md)
 
+[原生驱动及安装材料构建步骤](bootstrap/README.md)覆盖从 IPSW 到本地 System、Firmware 和 Data 镜像的过程。下方第 4、5 节仅用于历史完整集成工程。
+
 先看你手里有哪些材料。**如果目的是给一台原装小米 18 首次安装 iOS，请先看第三行。** 下载 13 GB 的 IPSW 之前就能判断能否完成安装。
 
 | 当前条件 | 能完成什么 | 操作 |
@@ -63,7 +65,7 @@ python3 -B device/xiaomi/venice/check_ios.py ipsw "${IPSW:?请先设置 IPSW}"
   python3 -B device/xiaomi/venice/check_ios.py ipsw "$IPSW"
   IOS="$(mktemp -d "$WORK/unpacked.XXXXXXXX")"
   printf 'IOS=%s\n' "$IOS"
-  LC_ALL=C bash darwin/tools/unpack.sh "$IPSW" "$IOS"
+  VENICE_EXCLAVE=1 LC_ALL=C bash darwin/tools/unpack.sh "$IPSW" "$IOS"
   python3 -B device/xiaomi/venice/check_ios.py unpacked "$IOS"
 )
 ```
@@ -78,7 +80,7 @@ python3 -B device/xiaomi/venice/check_ios.py ipsw "${IPSW:?请先设置 IPSW}"
 | `dyld` | 指向本次 OS Cryptex 内的共享缓存目录 |
 | `var.skel` | 初始化用户数据目录所需的目录和权限信息 |
 
-**至此已完成公开版的解包流程。** 后续使用通用工具时，将环境变量 `IOS` 设为上一步打印的绝对路径，见[构建配置](../../../build.config.darwin27)。真机 v520 还需要专用的 D93AP 准备流程及 ExclaveOS 输入。通用 `make bootimage` 不能生成该机型的真机包。
+继续阅读[原生构建步骤](bootstrap/README.md)，用 `--ios` 复用含 ExclaveOS 的解包目录。没有板级固件时可先单独构建 System。
 
 <a id="integration"></a>
 ## 4. 完整工程如何接上这些文件

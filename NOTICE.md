@@ -9,6 +9,12 @@ The Venice branch builds on [HakiOS common](https://github.com/oosexgang/hakios-
 - Changes derived from Apple's XNU retain the [Apple Public Source License 2.0](LICENSES/other/APSL-2.0). Licenses on independently sourced components continue to apply to those files.
 - No rights in proprietary system images, vendor firmware, third-party applications or trademarks are granted here.
 
+### Venice native source distribution
+
+- The [native driver overlay](device/xiaomi/venice/native/sources.json) includes changes to HakiOS board, IOKit, APFS and ARM sources for SM8950. XNU-derived files retain APSL 2.0. Source comments and file-specific BSD-2-Clause-Patent, BSD-2-Clause and MIT terms take precedence. The original HakiOS common tree remains the base for the other kernel files.
+- The first-install host tools and device descriptions are distributed under the Venice MIT license. The native System volume generator adapts HakiOS's `darwin/tools/mkimage26.py` to stock D93AP binaries. The separate PID 1, Mu host package and protocol code retain their own notices. [Mu BaseCore](https://github.com/microsoft/mu_basecore) is an external build dependency.
+- The additions in the native tree are source snapshots from several stages of bring-up. Their publication does not license proprietary firmware. Owner-supplied inputs, generated tables containing firmware, installation-specific volume identities and all resulting images stay outside this source distribution.
+
 ## Our work
 
 - `kernel/overlay/`, `kernel/patches/` and the parts of the kernel's tree kept at the top (`arch/arm64/kernel/`, `arch/arm64/include/`, `arch/arm64/configs/xnu/`, `crypto/`, `fs/`, `security/`; `kernel/lib.sh` lists them) modify and extend Apple's xnu, published under the Apple Public Source

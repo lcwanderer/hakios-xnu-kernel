@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Standalone PI image for a caller-owned RAM payload, never the OEM firmware slot.
+[FD.HAKI_HOST]
+BaseAddress = 0xC7A00000
+Size = 0x00400000
+ErasePolarity = 1
+BlockSize = 0x1000
+NumBlocks = 0x400
+
+0x00000000|0x00040000
+FV = VENICE_SEC
+0x00040000|0x003C0000
+FV = VENICE_OS
+
+[FV.VENICE_SEC]
+BlockSize = 0x1000
+NumBlocks = 0x40
+FvAlignment = 16
+ERASE_POLARITY = 1
+MEMORY_MAPPED = TRUE
+READ_ENABLED_CAP = TRUE
+READ_STATUS = TRUE
+WRITE_DISABLED_CAP = TRUE
+  INF Host/Sec/VeniceSec.inf
+
+[FV.VENICE_OS]
+FvNameGuid = D40582BC-FB9D-4ACE-922C-54E66B1B1D09
+BlockSize = 0x1000
+NumBlocks = 0x3C0
+FvForceRebase = FALSE
+FvAlignment = 16
+ERASE_POLARITY = 1
+MEMORY_MAPPED = TRUE
+READ_ENABLED_CAP = TRUE
+READ_STATUS = TRUE
+WRITE_DISABLED_CAP = TRUE
+
+  APRIORI DXE {
+    INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+    INF Host/Dispatch/HakiHostDxe.inf
+  }
+  INF Host/Dispatch/HakiHostDxe.inf
+  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+  INF MdeModulePkg/Core/Dxe/DxeMain.inf
+
+[Rule.Common.SEC]
+  FILE SEC = $(NAMED_GUID) RELOCS_STRIPPED FIXED {
+    TE TE Align = Auto $(INF_OUTPUT)/$(MODULE_NAME).efi
+  }
+
+[Rule.Common.DXE_CORE]
+  FILE DXE_CORE = $(NAMED_GUID) {
+    PE32 PE32 $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI STRING="$(MODULE_NAME)" Optional
+  }
+
+[Rule.Common.DXE_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX DXE_DEPEX Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32 PE32 $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI STRING="$(MODULE_NAME)" Optional
+  }
+
+[Rule.Common.DXE_RUNTIME_DRIVER]
+  FILE DRIVER = $(NAMED_GUID) {
+    DXE_DEPEX DXE_DEPEX Optional $(INF_OUTPUT)/$(MODULE_NAME).depex
+    PE32 PE32 $(INF_OUTPUT)/$(MODULE_NAME).efi
+    UI STRING="$(MODULE_NAME)" Optional
+  }

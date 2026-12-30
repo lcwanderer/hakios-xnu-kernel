@@ -71,6 +71,11 @@ update "$XNU_SRC/bsd/dev/board/board_table.h" < "$XNUDEPS/boards/board_table.h"
 # ... and the kernel's configuration, of KCONFIG_FRAGMENTS (build.config.arm64): which drivers are started
 update "$XNU_SRC/bsd/dev/board/kconfig.h" < "$XNUDEPS/boards/kconfig.h"
 
+# The optional native Venice port supplies its own external per-install headers.
+if [ -n "${HAKIOS_VENICE_WORK:-}" ]; then
+	python3 -B "$HAKIOS/device/xiaomi/venice/bootstrap/overlay.py" "$XNU_SRC" "$HAKIOS_VENICE_WORK"
+fi
+
 # --- 2. the dependency directory --------------------------------------------------------------
 # Apple's open sources and the host tools (mig, tcsh, unifdef): a darwin-renoir checkout has them
 # fetched and built already; without one they are fetched and built once, beside the tree

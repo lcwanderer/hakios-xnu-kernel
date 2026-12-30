@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  DEC_SPECIFICATION = 0x00010019
+  PACKAGE_NAME      = Host
+  PACKAGE_GUID      = B1A88A5D-565E-4083-B77E-381F955BB2C7
+  PACKAGE_VERSION   = 0.1
+[Includes]
+  Include
+[Guids]
+  gSiliciumEntryArgHobGuid = { 0xdaee82e6, 0x8090, 0x4e72, { 0xbf, 0xb9, 0x78, 0xc1, 0x3c, 0xd4, 0xe3, 0x59 } }

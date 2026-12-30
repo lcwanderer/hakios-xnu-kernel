@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  INF_VERSION = 0x0001001B
+  BASE_NAME = VeniceSec
+  FILE_GUID = 44B854EC-8DE3-43DB-9322-D399BBB215D5
+  MODULE_TYPE = SEC
+  VERSION_STRING = 0.1
+[Sources.AARCH64]
+  Entry.S
+  VeniceSec.c
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  ArmPlatformPkg/ArmPlatformPkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  Host/Host.dec
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  BaseMemoryLib
+  HobLib
+  MemoryAllocationLib
+  PrePiHobListPointerLib
+  PrePiLib
+  FdtLib
+[Guids]
+  gSiliciumEntryArgHobGuid

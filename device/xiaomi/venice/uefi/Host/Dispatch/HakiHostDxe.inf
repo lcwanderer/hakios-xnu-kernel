@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+[Defines]
+  INF_VERSION = 0x0001001B
+  BASE_NAME = HakiHostDxe
+  FILE_GUID = 0C144F98-BD7C-4259-9338-EAD88DC6B7D7
+  MODULE_TYPE = DXE_DRIVER
+  VERSION_STRING = 0.1
+  ENTRY_POINT = HakiHostEntry
+[Sources]
+  HakiHostDxe.c
+  VeniceReceipt.h
+  Return.S
+[Packages]
+  MdePkg/MdePkg.dec
+  Host/Host.dec
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  HobLib
+  UefiDriverEntryPoint
+[Guids]
+  gSiliciumEntryArgHobGuid
+  gFdtTableGuid
+[Depex]
+  TRUE

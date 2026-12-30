@@ -12,6 +12,12 @@
 
 > 继续准备 iPhone17,1 / D93AP 的 iOS 27.3（24C69）。先检查我指定的 IPSW 或默认下载目录。若没有文件，按部署指南从 Apple 下载完整包。我同意下载约 13.22 GB。核对长度、SHA-256、BuildManifest 和机型。通过后检查解包环境与空间，在仓库外的新目录解包，核对文件布局。已有可用目录时先验证再复用。不要刷写或启动设备。最后列出可复现的命令、实际通过的阶段和待补的输入。
 
+## 原生源码构建任务
+
+> 阅读 device/xiaomi/venice/bootstrap/README.md 和 native/sources.json。以本地 IPSW 和我提供的原厂输入开始，用 first_install.py prepare 准备新目录。若已有含 ExclaveOS 的解包目录则用 --ios。只有 IPSW 时先生成 System，完整输入齐备后再生成 unixnu 镜像、配套头文件、内核和 Boot。按实际结果报告首个失败步骤和所缺的文件，不要把两套不同安装生成的 Data、内核和启动文件混用。仅操作电脑上的新目录，不接触手机。
+
+[原生构建工具](device/xiaomi/venice/bootstrap/README.md)与历史 v520 工程是两个入口。`check_ios.py integration` 只列出历史工程的依赖，不要用它阻止公开源码的构建。新增原生路径尚未验收。没有完整的 EFI 和新机安装、恢复工具时，不得将输出视为可刷写文件。
+
 ## 第一次进入仓库
 
 ```sh

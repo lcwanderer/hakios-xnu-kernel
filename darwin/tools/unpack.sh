@@ -43,10 +43,12 @@ cc -O2 -w -o "$UNZBM" "$REPO/kernel/deps/build/lzbitmap/unzbm.c" "$REPO/kernel/d
 unzip -o -q "$IPSW" BuildManifest.plist -d "$OUT"
 # NAME PATH, for the images and the device tree of the IPSW's first build identity
 python3 - "$OUT/BuildManifest.plist" > "$WORK/parts" <<'PY'
-import plistlib, sys
+import os, plistlib, sys
 manifest = plistlib.load(open(sys.argv[1], 'rb'))
 identity = manifest['BuildIdentities'][0]['Manifest']
 print('version', manifest['ProductVersion'], manifest['ProductBuildVersion'])
+if os.environ.get('VENICE_EXCLAVE') == '1':
+    print('exclave', identity['Ap,ExclaveOS']['Info']['Path'])
 for key, name in (('OS', 'rootfs'), ('Cryptex1,SystemOS', 'cryptex/os'), ('Cryptex1,AppOS', 'cryptex/app'),
                   ('DeviceTree', 'devicetree')):
     if key in identity:
@@ -147,7 +149,7 @@ unpack() { # unpack NAME PATH-IN-IPSW
 
 while read -r name path; do
 	case "$name" in
-	rootfs | cryptex/os | cryptex/app) unpack "$name" "$path" ;;
+	rootfs | cryptex/os | cryptex/app | exclave) unpack "$name" "$path" ;;
 	devicetree)
 		unzip -o -q -j "$IPSW" "$path" -d "$WORK"
 		ipsw img4 im4p extract "$WORK/$(basename "$path")" -o "$OUT/DeviceTree.bin" > /dev/null 2>&1

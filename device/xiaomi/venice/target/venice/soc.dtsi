@@ -1,0 +1,32 @@
+/dts-v1/;
+// SPDX-License-Identifier: MIT
+// SM8950 Pebble. The ARM-IO translation covers the declared GCC, UFS and GIC
+// resources. It is not a grant to touch every address in that interval.
+/ {
+	name = "sm8950";
+	description = "Qualcomm SM8950 Pebble 1.0";
+	clocks { gcc = <0x00100000>; };
+	spmi {
+		core = <0x0c400000>;
+		// For common's V8 ABI, cnfg names chnl_owner, not the Linux cnfg base.
+		cnfg = <0x0c42a000>;
+		observer = <0x0c4c0000>;
+		channels = <0x0c900000>;
+		channel-map = <0x0c403000>;
+		ee = <0>;
+		bus = <0>;
+	};
+	smmu { apps = <0x02e00000>; };
+	platform {
+		io-base = <0x00100000>;
+		io-size = <0x17180000>;
+		gic-dist = <0x17000000>;
+		gic-redist = <0x17080000>;
+		gic-redist-size = <0x00200000>;
+		psci = "smc";
+		cores = <8>;
+		core-shift = <8>;
+		small-cores = <0xfc>;
+		ufs = <0x01d84000>;
+	};
+};

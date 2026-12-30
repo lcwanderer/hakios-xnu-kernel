@@ -13,9 +13,11 @@ Run `make check-venice` at the repository root. The test runners compile C11 and
 
 ## Relationship to R1454
 
+This inventory describes the five portable suites. See [native sources](../native/sources.json) and [host image preparation](../bootstrap/README.md) for the additional, unbuilt native driver and boot sources.
+
 The [device report](../STATUS.md) refers to an integrated development tree. The v520 and v520_32a manifests each list 75 custom inputs. The final links replace 48 of 1,176 baseline positions and append 24. Three other specified inputs were already present. Counts below describe that inventory, not the number of published drivers. A host adaptation can cover only a small part of an object.
 
-| Engineering area | Inputs | Venice-specific source available here |
+| Engineering area | Inputs | Coverage in the portable suites |
 | --- | ---: | --- |
 | Startup and core | 12 | Product metadata and discovery profile. See the separate historical menu above. |
 | Wi-Fi | 3 | Selected queue and lease logic |

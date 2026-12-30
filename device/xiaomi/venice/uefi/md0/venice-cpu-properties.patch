@@ -1,0 +1,35 @@
+--- a/arch/arm64/boot/src/run.c
++++ b/arch/arm64/boot/src/run.c
+@@ -680,6 +680,15 @@
+ 		print("\n");
+ 	}
+ 
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++	/* The Venice kernel consumes this public, single-CPU ADT profile.
++	 * Validate before narrowing the clock field. Never infer a board here. */
++	if (!str_eq(plat->name, "venice") || cpu_count != 1 || cpu_mpidr[0] != 0x300ULL ||
++	    plat->core_shift != 8 || plat->small_cores != 0xfc || cntfrq != 19200000ULL) {
++		print("venice: incompatible CPU metadata\n");
++		return 0;
++	}
++#endif
+ 	dt_begin(&w, "cpus");
+ 	for (int i = 0; i < cpu_count; i++) {
+ 		char name[5] = { 'c', 'p', 'u', (char)('0' + i), 0 };
+@@ -689,9 +698,16 @@
+ 		dt_prop_str(&w, "state", i == 0 ? "running" : "waiting");
+ 		dt_prop_u32(&w, "reg", (uint32_t)cpu_mpidr[i]);
+ 		dt_prop_u32(&w, "cpu-id", (uint32_t)i);
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++		dt_prop_u32(&w, "timebase-frequency", (uint32_t)cntfrq);
++		dt_prop_u64(&w, "fixed-frequency", cntfrq);
++		/* Nominal board frequency, independent of the selected power state. */
++		dt_prop_u64(&w, "clock-frequency", 3744000000ULL);
++#else
+ 		dt_prop_u64(&w, "timebase-frequency", cntfrq);
+ 		dt_prop_u64(&w, "fixed-frequency", cntfrq);
+ 		dt_prop_u64(&w, "clock-frequency", 1800000000ULL);
++#endif
+ 		dt_prop_u64(&w, "bus-frequency", 100000000ULL);
+ 		dt_prop_u64(&w, "memory-frequency", 100000000ULL);
+ 		dt_prop_u64(&w, "peripheral-frequency", 24000000ULL);

@@ -14,7 +14,7 @@
 
 ## 原生源码构建任务
 
-> 阅读 device/xiaomi/venice/bootstrap/README.md 和 native/sources.json。以本地 IPSW 和我提供的原厂输入开始，用 first_install.py prepare 准备新目录。若已有含 ExclaveOS 的解包目录则用 --ios。只有 IPSW 时先生成 System，完整输入齐备后再生成 unixnu 镜像、配套头文件、内核和 Boot。按实际结果报告首个失败步骤和所缺的文件，不要把两套不同安装生成的 Data、内核和启动文件混用。仅操作电脑上的新目录，不接触手机。
+> 阅读 device/xiaomi/venice/bootstrap/README.md 和 native/sources.json。输入齐全时用 device/xiaomi/venice/bootstrap/build_local.py 进行单核调试构建。分阶段操作时，以本地 IPSW 和我提供的原厂输入开始，用 first_install.py prepare 准备新目录。若已有含 ExclaveOS 的解包目录则用 --ios。只有 IPSW 时先生成 System，完整输入齐备后再生成 unixnu 镜像、配套头文件、内核和 Boot。按实际结果报告首个失败步骤和所缺的文件，不要把两套不同安装生成的 Data、内核和启动文件混用。仅操作电脑上的新目录，不接触手机。
 
 [原生构建工具](device/xiaomi/venice/bootstrap/README.md)与历史 v520 工程是两个入口。`check_ios.py integration` 只列出历史工程的依赖，不要用它阻止公开源码的构建。新增原生路径尚未验收。没有完整的 EFI 和新机安装、恢复工具时，不得将输出视为可刷写文件。
 

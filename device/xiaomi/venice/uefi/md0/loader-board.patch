@@ -1,0 +1,56 @@
+--- a/arch/arm64/boot/loader.c
++++ b/arch/arm64/boot/loader.c
+@@ -32,6 +32,10 @@
+ #include "src/devicetree.c"       /* the writer of the Apple-format device tree */
+ #include "src/identity_given.c"   /* which iPhone Darwin is told it runs on: built in, or from the payload */
+ #include "src/platform.h"         /* struct platform: what the loader needs to know of a machine; includes the generated platforms.h */
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++#include "src/venice_loader.h"
++#include "src/venice_board.h"
++#endif
+ #include "src/return.c"           /* the reset, the way back from the kernel, the jump into it */
+ #include "src/othercore.c"        /* the kernel on another core: the stub it starts in, its log read while it runs */
+ #include "src/charger.c"          /* the battery, read through the firmware's charger protocols */
+@@ -66,6 +70,14 @@
+ 	static const efi_guid gop_guid = EFI_GOP_GUID;
+ 	struct payload_info pi;
+ 
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++	/* A missing GOP is not a platform identifier. Require the current
++	 * firmware-owned board description before using any loader service. */
++	PLAT = vpb_select(st);
++	if (!image || !PLAT || !venice_cpu_ok(READ_SYSREG(CurrentEL) >> 2,
++	    READ_SYSREG(MPIDR_EL1), READ_SYSREG(CNTFRQ_EL0), PLAT))
++		return EFI_ERROR_BIT | 3;
++#endif
+ 	ST = st;
+ 	BS = st->bs;
+ 	IMAGE = image;
+@@ -76,8 +88,10 @@
+ 	print("CurrentEL=%x MIDR=%x MMFR0=%x CNTFRQ=%d image=%x\n", READ_SYSREG(CurrentEL) >> 2, READ_SYSREG(MIDR_EL1),
+ 	    READ_SYSREG(ID_AA64MMFR0_EL1), READ_SYSREG(CNTFRQ_EL0), (uint64_t)(uintptr_t)&__ImageBase);
+ 
++#ifndef HAKIOS_VENICE_SINGLE_CPU
+ 	PLAT = &platform_qemu_virt;
+-	if (EFI_ERROR(BS->locate_protocol(&gop_guid, NULL, (void **)&GOP)) || GOP->mode == NULL ||
++#endif
++	if (EFI_ERROR(BS->locate_protocol(&gop_guid, NULL, (void **)&GOP)) || GOP == NULL || GOP->mode == NULL ||
+ 	    GOP->mode->info == NULL || GOP->mode->fb_base == 0) {
+ 		GOP = NULL;                     /* no display (QEMU without -device ramfb) */
+ 	} else {
+@@ -85,6 +99,7 @@
+ 		SCREEN.width = GOP->mode->info->width;
+ 		SCREEN.height = GOP->mode->info->height;
+ 		SCREEN.stride = GOP->mode->info->pixels_per_scanline * 4;
++#ifndef HAKIOS_VENICE_SINGLE_CPU
+ 		for (unsigned i = 0; i < sizeof(platforms) / sizeof(platforms[0]); i++)
+ 			if (platforms[i]->fb_base == SCREEN.base)
+ 				PLAT = platforms[i];
+@@ -95,6 +110,7 @@
+ 			ramfb_phone_screen();
+ 		else if (PLAT == &platform_qemu_virt)
+ 			print("display: unknown framebuffer; keeping the firmware mode\n");
++#endif
+ 		print("display %d x %d at %x\n", (uint64_t)SCREEN.width, (uint64_t)SCREEN.height, SCREEN.base);
+ 	}
+ 	print("platform %s\n", PLAT->name);

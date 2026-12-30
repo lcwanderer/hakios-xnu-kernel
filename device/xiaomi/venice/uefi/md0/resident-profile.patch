@@ -1,0 +1,61 @@
+--- a/arch/arm64/boot/src/conventions.h
++++ b/arch/arm64/boot/src/conventions.h
+@@ -13,6 +13,14 @@
+ struct payload_entry { char name[16]; uint32_t size; uint32_t reserved; };
+ 
++#if defined(HAKIOS_VENICE_SINGLE_CPU) && defined(HAKIOS_VENICE_COMPACT)
++#define KERNEL_VIRT_BASE    0xFFFFFFF007000000ULL
++#define KERNEL_LINK_OFFSET  0ULL
++#else
+ #define KERNEL_VIRT_BASE    0xFFFFFFF004000000ULL /* boot_args.virtBase */
+ #define KERNEL_LINK_OFFSET  0x03000000ULL         /* kernel text sits 48 MB above the base */
++#endif
++#if defined(HAKIOS_VENICE_SINGLE_CPU)
++_Static_assert(KERNEL_VIRT_BASE + KERNEL_LINK_OFFSET == 0xFFFFFFF007000000ULL, "kernel anchor");
++#endif
+ #define BASE_ALIGN          0x02000000ULL         /* 32 MB: L2 block size with 16K pages */
+ #define MAX_MEM_SIZE        0x1F0000000ULL        /* 7.75 GB; the kernel's bootstrap page tables cover 8 */
+--- a/arch/arm64/boot/src/logstore.c
++++ b/arch/arm64/boot/src/logstore.c
+@@ -107,4 +107,9 @@
+ write_logs(const char *klog, uint64_t klog_len)
+ {
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++	/* Keep the normal in-memory log, but never look up a persistent log sink. */
++	vpm_accept(klog, klog_len);
++	return;
++#else
+ 	efi_block_io *bio = find_log_partition();
+ 
+@@ -169,4 +174,5 @@
+ 	    EFI_ERROR(ws) ? "not tried" : EFI_ERROR(fs) ? "not tried: the flush FAILED" : same ? "the same" : "DIFFERENT", rs);
+ 	compose_logs(klog, klog_len);
++#endif
+ }
+ 
+--- a/arch/arm64/boot/loader.c
++++ b/arch/arm64/boot/loader.c
+@@ -104,4 +104,18 @@
+ 
+ 	int have_payload = parse_payload(&pi, 0);
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++	/* This profile has only the caller-provided md0 package. No command
++	 * dispatcher, fallback payloads or reset on normal child return. */
++	if (!have_payload || pi.usb_mode || pi.forced_base || pi.checkpoint || pi.logo ||
++	    pi.resident || pi.resident_rd || !pi.kernel || !pi.identity || !pi.ramdisk ||
++	    pi.ramdisk_size != 32768 || !pi.cmdline || !str_eq(pi.cmdline, VENICE_MD0_COMMAND))
++		return EFI_ERROR_BIT | 3;
++	vpm_current->phase = 2;
++	int returned = run_kernel(0, 0);
++	/* The parent copies only the numeric outcome after StartImage returns. */
++	vpm_current = NULL;
++	if (!returned) return EFI_ERROR_BIT | 1;
++	return 0;
++#else
+ 	/* ABL/U-Boot may start the loader without an XNUP payload. That is a
+ 	 * recoverable packaging or transfer error, not a reason to cold-reset the
+@@ -130,3 +139,4 @@
+ 	reboot();
+ 	return 0;
++#endif
+ }

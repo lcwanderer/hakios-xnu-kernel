@@ -1,0 +1,36 @@
+--- a/src/venice_board.h
++++ b/src/venice_board.h
+@@ -46,7 +46,11 @@
+ }
+ // Require one live entry. A copy of the public tree can establish board data
+ // only, never Boot Services lifetime. A missing or ambiguous tree is terminal.
++#include "catalog.h"
++static _Alignas(8) uint8_t vlu_packet[VLU_LIMIT];
++static size_t vlu_bytes;
+ static const struct platform *vpb_select(const efi_system_table *st) {
++    vlu_bytes=0;
+     static const efi_guid guid={0xb1b621d5,0xf19c,0x41a5,{0x83,0x0b,0xd9,0x15,0x2c,0x69,0xaa,0xe0}};
+     if(!st || st->hdr.signature!=UINT64_C(0x5453595320494249) ||
+        st->hdr.header_size<sizeof(*st) || !st->bs || st->bs->hdr.signature!=UINT64_C(0x56524553544f4f42) ||
+@@ -59,6 +63,8 @@
+         }
+     }
+     if(count!=1 || !tree || ((uintptr_t)tree&7) || fdt_check_header(tree))return NULL;
+-    return vpb_model(tree,fdt_totalsize(tree),&platform_venice)?&platform_venice:NULL;
++    if(!vpb_model(tree,fdt_totalsize(tree),&platform_venice))return NULL;
++    vlu_bytes=vlu_export(tree,fdt_totalsize(tree),vlu_packet,sizeof vlu_packet);
++    return &platform_venice;
+ }
+ #endif
+--- a/src/run.c
++++ b/src/run.c
+@@ -513,6 +513,9 @@
+ 	 * the kernel has no row for gets no access to anything of a phone
+ 	 */
+ 	dt_prop_str(&w, "darwin-board", plat->name);
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++    if (vlu_bytes) dt_prop(&w, VLU_KEY, vlu_packet, (uint32_t)vlu_bytes);
++#endif
+ 	/*
+ 	 * where the kernel is to start its other cores: the PAC keys first (secondary_cpu_entry), when the
+ 	 * kernel has keys (kernel_pac_setup()). Without, its own reset vector: a core without pointer

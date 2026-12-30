@@ -21,7 +21,22 @@
 1. 仅有 IPSW 时可准备系统卷。使用 Linux、Bash 4.4+、GNU 工具、Python 3.11+、7-Zip 23+、unzip、C 编译器和 ipsw。工作目录应在仓库外，支持符号链接、区分大小写和稀疏文件。
 2. 构建机型相关材料还要有机主自行取得的原厂固件、对应设备树和编译工具。请先准备下方的输入。不要使用设备备份或个人目录代替固件树。
 3. 准备内核与 PID 1 使用 macOS 和 Xcode iPhoneOS 工具链。参考 [XNU 构建环境](../../../../Documentation/building.md)。编译 PID 1 使用本地授权的签名身份。
-4. 如果只有本仓库，请在缺少必需输入的阶段停止。还没有公开的完整 v520 EFI 应用生成链、相同的系统服务及图形运行时集成，也没有供原装手机使用的无损分区安装和回滚程序。单靠 IPSW 不能启动这套系统。
+4. 如果只有本仓库，请在缺少必需输入的阶段停止。现有 EFI 源码入口针对单核启动调试。v520 多核桌面、系统服务及图形运行时尚未完整接入，也没有供原装手机使用的无损分区安装和回滚程序。单靠 IPSW 不能启动这套系统。
+
+## Agent 一次调用
+
+已准备完整输入和工具链时可从仓库根目录调用 [build_local.py](build_local.py)。macOS 需使用新版 Bash 和 GNU 用户工具。若在 Linux 解包，请在 Mac 上使用 `--ios` 传入包含 ExclaveOS 的完整目录，保留符号链接。请使用下方第 2 节的本机固件目录。同一工作目录不要重复运行。
+
+```bash
+python3 -B device/xiaomi/venice/bootstrap/build_local.py \
+  --ipsw "$HOME/HakiOS-inputs/24C69/iPhone17,1_27.3_24C69_Restore.ipsw" \
+  --work "$HOME/HakiOS-build/venice-new" \
+  --stock "$HOME/HakiOS-inputs/stock-venice" \
+  --stock-boot "$HOME/HakiOS-inputs/boot.img" \
+  --mu "${MU_DIR:?Mu BaseCore 源码目录}" --sign "${SIGNING_IDENTITY:?本地签名身份名称}"
+```
+
+程序依次请求生成系统卷、安装材料、原生内核、最小内存盘、XNUP、[单核 EFI](efi.py) 和 RAM 文件。任一阶段失败都会停止，保留工作目录供定位。默认关闭持久化写入、GPU、Wi-Fi 和音频。这条路径用于内核与引导开发，尚未证明可以启动桌面。
 
 ## 1. 准备系统卷
 
@@ -88,14 +103,15 @@ python3 -B "$B/boot_volume.py" --work "$WORK" --ios "$IOS" --sign "${SIGNING_IDE
 
 ## 4. 有配套集成输入时组装 RAM 文件
 
-以下命令以本地已有的匹配内核、试验参数、EFI 和原厂 boot 文件为前提。EFI 应用必须使用同一 48 MiB 载荷布局。Mu BaseCore 使用 [cfb93724](https://github.com/microsoft/mu_basecore/tree/cfb93724a06ff86ff5ba971413368a7809ee42a5)，需先备好 BaseTools、Clang、LLVM 与 LLD。BootShim 从源码构建，原厂 GKI 从机主的原厂镜像读取并按版本核对。
+以下命令以本地已有的匹配内核、单核试验参数和原厂 boot 文件为前提。单核 EFI 从公开源码生成，要求 `rd=md0 cpus=1`。Mu BaseCore 使用 [cfb93724](https://github.com/microsoft/mu_basecore/tree/cfb93724a06ff86ff5ba971413368a7809ee42a5)，需先备好 BaseTools、Clang、LLVM 与 LLD。BootShim 从源码构建，原厂 GKI 从机主的原厂镜像读取并按版本核对。
 
 ```bash
 python3 -B "$B/first_install.py" payload --work "$WORK" \
   --kernel-file "${KERNEL_FILE:?匹配的 arm64e 内核}" --ramdisk "$WORK/flashboot.apfs" \
   --cmdline "${CMDLINE_FILE:?经维护者确认的内核参数文件}"
-python3 -B "$B/carrier.py" --work "$WORK" --mu "${MU_DIR:?Mu BaseCore 源码目录}" \
-  --efi "${VENICE_EFI:?匹配的 EFI 应用}" --stock-boot "${STOCK_BOOT:?原厂 boot 文件}"
+python3 -B "$B/efi.py" --work "$WORK" --mu "${MU_DIR:?Mu BaseCore 源码目录}"
+python3 -B "$B/carrier.py" --work "$WORK" --mu "$MU_DIR" \
+  --efi "$WORK/venice-md0-48m.efi" --stock-boot "${STOCK_BOOT:?原厂 boot 文件}"
 ```
 
 输出为 `root.xnup` 和 `candidate-ram-only.img`。程序不操作设备。RAM 镜像超出 96 MiB 的启动分区容量，不得刷入启动分区。没有匹配的 EFI、设备安装器与恢复方案时不要尝试启动。

@@ -1,0 +1,38 @@
+--- a/arch/arm64/boot/src/run.c
++++ b/arch/arm64/boot/src/run.c
+@@ -89,6 +89,13 @@
+ 		print("no kernel in payload\n");
+ 		return 0;
+ 	}
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++	int venice_one = venice_single_cpu_args(pi.cmdline, BOOT_LINE_LENGTH);
++	if (venice_one < 0 || pi.forced_base != 0) {
++		print("venice: secondary CPUs or forced physical base are not qualified\n");
++		return 0;
++	}
++#endif
+ 	if (!have_checkpoint) {
+ 		checkpoint = pi.checkpoint;
+ 	}
+@@ -215,7 +222,9 @@
+ 		if (starts_with(c, "bootcpu=") && (c == pi.cmdline || c[-1] == ' ') && c[8] >= '0' && c[8] <= '7') {
+ 			kernel_mpidr = (uint64_t)(c[8] - '0') << PLAT->core_shift;
+ 		}
++#ifndef HAKIOS_VENICE_SINGLE_CPU
+ 		more_cores |= (starts_with(c, "cpus=") || starts_with(c, "cpumask=")) && (c == pi.cmdline || c[-1] == ' ');
++#endif
+ 		battery_requested |= starts_with(c, "battery=1") && (c == pi.cmdline || c[-1] == ' ') &&
+ 		    (c[9] == 0 || c[9] == ' ');
+ 		torch_requested |= starts_with(c, "torch=") && (c == pi.cmdline || c[-1] == ' ') && c[6] >= '1' && c[6] <= '9';
+@@ -374,7 +383,11 @@
+ 		}
+ 	}
+ 	/* one processor unless the payload asks for more (of two "cpus=" the kernel takes the first) */
++#ifdef HAKIOS_VENICE_SINGLE_CPU
++	if (!venice_one) {
++#else
+ 	if (!more_cores) {
++#endif
+ 		for (const char *c = "cpus=1 "; *c && n < BOOT_LINE_LENGTH - 1; c++) {
+ 			ba->commandLine[n++] = *c;
+ 		}

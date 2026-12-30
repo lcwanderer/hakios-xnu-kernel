@@ -481,3 +481,12 @@ T:	workbench/lx_base_test.c
 T:	workbench/lx_wpa_test.c
 D:	Documentation/drivers.md
 K:	wifi-wcn6750; wifi=
+
+XIAOMI VENICE
+F:	device/xiaomi/venice/
+F:	arch/arm64/configs/venice_first_defconfig
+F:	.github/workflows/venice.yml
+T:	device/xiaomi/venice/check.py
+D:	device/xiaomi/venice/BUILDING.md
+D:	device/xiaomi/venice/port/README.md
+D:	device/xiaomi/venice/STATUS.md

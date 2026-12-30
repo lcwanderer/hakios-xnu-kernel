@@ -1,0 +1,18 @@
+/dts-v1/;
+// SPDX-License-Identifier: MIT
+// Selected platform facts for the HakiOS parser. No peripheral lists.
+/ {
+    name = "sm8950";
+    description = "Qualcomm SM8950 (Pebble)";
+
+    platform {
+        cores = <8>;
+        core-shift = <8>;
+        psci = "smc";
+        gic-dist = <0x17000000>;
+        gic-redist = <0x17080000>;
+        gic-redist-size = <0x00200000>;
+        io-base = <0x00100000>;
+        io-size = <0x17180000>;
+    };
+};

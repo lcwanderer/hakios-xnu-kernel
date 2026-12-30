@@ -1,0 +1,24 @@
+/dts-v1/;
+// SPDX-License-Identifier: MIT
+// HakiOS board schema. See README.md for the source of each field.
+/ {
+    name = "venice";
+    description = "Xiaomi 18";
+    soc = "sm8950";
+    features = <>;
+
+    backlight {
+        type = "soft";
+    };
+
+    boot {
+        fastboot-product = "venice";
+        cpus = <1>;
+        bootargs = "-v", "cpus=1", "console_screen=0",
+                   "ufs=0", "ufs_write=0", "gpu=0", "metal=0",
+                   "wifi=0", "bt=0", "buttons=0", "touchscreen=0",
+                   "backlight=0", "cpufreq=0", "scmi_perf=0", "ddr=0",
+                   "adsp=0", "sound=0", "battery=0", "rtc=0",
+                   "sensors=0", "haptic=0", "cam=0", "torch=0";
+    };
+};

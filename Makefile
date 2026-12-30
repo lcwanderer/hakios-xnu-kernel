@@ -9,6 +9,7 @@ SHELL := /bin/bash
 
 .PHONY: help
 help:
+	@echo "make check-venice   Xiaomi 18 profile and portable host tests with sanitizers"
 	@echo "make check          lint + boards + docs + test: everything that needs no phone (what CI runs)"
 	@echo "make device DEVICE=NAME   bring a phone's package in from the devices branch (tools/device.py add)"
 	@echo "make device FROM=URL      ... or from a repository of its own: a phone's board.dts at its top, or a directory each"
@@ -41,6 +42,10 @@ help:
 	@echo "make kernel-check   compile every file and link the kernel with LLVM's tools, warnings shown (no theos)"
 	@echo "make setup-macos    check the Xcode and Homebrew tools for a native macOS kernel build"
 	@echo "make qemu           boot the built kernel in QEMU, try it from its shell and run its own tests (KERNEL=FILE)"
+
+.PHONY: check-venice
+check-venice:
+	python3 -B device/xiaomi/venice/check.py
 
 .PHONY: check
 check: lint boards-check kconfig-check docs-check test
@@ -199,5 +204,20 @@ opencore:
 arcturus:
 	$(MAKE) -C graphics/arcturus check helper-test helper
 
+# Some port workspaces share out/ with irreplaceable device records.
+# Only remove a disposable, product-only directory.
 clean-out:
-	rm -rf out
+	@set -eu; \
+	if [ -L out ] || { [ -e out ] && [ ! -d out ]; }; then \
+	    echo "Refusing to clean a linked or non-directory output" >&2; exit 1; \
+	fi; \
+	if [ -d out ]; then \
+	    for entry in out/* out/.[!.]* out/..?*; do \
+	        if [ ! -e "$$entry" ] && [ ! -L "$$entry" ]; then continue; fi; \
+	        if [ "$$entry" != out/target ] || [ -L "$$entry" ]; then \
+	            echo "Refusing to clean a mixed-use out/ directory" >&2; exit 1; \
+	        fi; \
+	    done; \
+	    rm -rf out/target; \
+	    rmdir out; \
+	fi

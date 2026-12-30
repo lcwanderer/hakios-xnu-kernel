@@ -1,5 +1,14 @@
 # Licences and third-party notices
 
+## Xiaomi Venice
+
+The Venice branch builds on [HakiOS common](https://github.com/oosexgang/hakios-xnu-kernel/tree/af2c28996adea7dabcc63fe323a8170e1e8b9dd3). Existing copyright notices and file-level licenses remain in effect.
+
+- Original Venice board data, standalone tools, documentation, tests and the discovery defconfig use [MIT](device/xiaomi/venice/LICENSE) unless marked otherwise. This covers the original Venice-specific additions to the build and test infrastructure.
+- Existing BSD-2-Clause-Patent components keep [their terms](LICENSES/other/BSD-2-Clause-Patent). See the [source index](device/xiaomi/venice/port/README.md) and each component's source notes.
+- Changes derived from Apple's XNU retain the [Apple Public Source License 2.0](LICENSES/other/APSL-2.0). Licenses on independently sourced components continue to apply to those files.
+- No rights in proprietary system images, vendor firmware, third-party applications or trademarks are granted here.
+
 ## Our work
 
 - `kernel/overlay/`, `kernel/patches/` and the parts of the kernel's tree kept at the top (`arch/arm64/kernel/`, `arch/arm64/include/`, `arch/arm64/configs/xnu/`, `crypto/`, `fs/`, `security/`; `kernel/lib.sh` lists them) modify and extend Apple's xnu, published under the Apple Public Source

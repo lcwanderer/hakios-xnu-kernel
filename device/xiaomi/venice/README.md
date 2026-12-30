@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Xiaomi 18 · Venice
 
-[Portable sources](port/README.md) · [Device results](STATUS.md)
+[Portable sources](port/README.md) · [Device results](STATUS.md) · [中文版](START_CN.md)
 
 This package describes the standard Xiaomi 18 for HakiOS common. Its public profile selects one CPU and enables no optional board features. It supplies enough information to validate the board, generate the common headers and discover the product.
 

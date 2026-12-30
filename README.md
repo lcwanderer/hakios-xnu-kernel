@@ -1,4 +1,20 @@
-# HakiOS kernel
+# HakiOS · Xiaomi 18 (venice)
+
+**[中文快速开始](device/xiaomi/venice/START_CN.md) · [Host checks](device/xiaomi/venice/BUILDING.md) · [Source index](device/xiaomi/venice/port/README.md) · [Device results](device/xiaomi/venice/STATUS.md)**
+
+This community branch adds a [Xiaomi 18 board profile](device/xiaomi/venice/README.md) and five groups of portable components to [HakiOS common](https://github.com/oosexgang/hakios-xnu-kernel/tree/af2c28996adea7dabcc63fe323a8170e1e8b9dd3). Use Python 3, Make and Clang with C11, C++17 and sanitizer support.
+
+```sh
+make check-venice
+```
+
+小米 18 标准版的公开内容包括板级描述、便携源码和宿主机测试。R1454 的桌面、Wi-Fi 和存储实测来自完整集成工程。这里没有可刷写镜像，也不足以独立生成同等系统。下方上游说明中的其他机型、构建命令和进度请与 Venice 分开阅读。
+
+The engineering system ran on the phone. This checkout tests selected components on the host. It contains no installable Venice image. See [licensing and attribution](NOTICE.md#xiaomi-venice).
+
+---
+
+## Upstream HakiOS kernel
 
 Apple's XNU kernel (`xnu-12377.121.6`, Darwin 26 and 27) made to boot on Qualcomm phones and in QEMU.
 On top of Apple's release there is a loader, drivers, and replacements for Apple's closed parts.
